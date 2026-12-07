@@ -1,7 +1,7 @@
 // main.js — boots the game: loop, dialogue box, toasts, win step, screenshot presets.
 // One clear job: wire state + scene + input + puzzles together and run the frame loop.
 
-import { FLAGS, freshState, hasFlag, setFlag } from './state.js';
+import { FLAGS, freshState, hasFlag, progress, setFlag } from './state.js';
 import { drawScene } from './scene.js';
 import { drawInventory } from './inventory.js';
 import { makeDialogue, pumpDialogue, tickDialogue, pokeDialogue, dialogueText, dialogueSpeaker, OPENING_LINES } from './dialogue.js';
@@ -28,6 +28,10 @@ function start() {
   applyShotPreset();
   canvas.addEventListener('pointermove', (e) => onHover(state, canvas, e));
   canvas.addEventListener('click', (e) => {
+    if (hasFlag(state, FLAGS.ENDED)) {
+      resetGame();
+      return;
+    }
     const what = onClick(state, input, canvas, e, () => {
       if (pokeDialogue(state, dialogueBox)) playClick();
     });
@@ -94,6 +98,10 @@ function step(dt) {
 }
 
 function resolveHotspot(id) {
+  // The door takes two visits: the first click with the key unlocks it, and a
+  // later click on the open door climbs to the beacon. Capture the state
+  // before the use, so one click cannot do both at once.
+  const wasUnlocked = id === 'door' && hasFlag(state, FLAGS.DOOR_UNLOCKED);
   const toast = useHotspot(state, id);
   if (toast) {
     state.toast = toast;
@@ -101,7 +109,7 @@ function resolveHotspot(id) {
   }
   if (id === 'lamp' && hasFlag(state, FLAGS.LAMP_LIT)) playLamp();
   else if (id === 'cat') playMeow();
-  else if (id === 'door' && hasFlag(state, FLAGS.DOOR_UNLOCKED)) {
+  else if (id === 'door' && wasUnlocked) {
     // walking through the open door lights the beacon: the ending
     if (lightBeacon(state)) playWin();
   } else playPickup();
@@ -188,6 +196,27 @@ function drawTitlePlaque(ctx) {
   ctx.fillStyle = '#c9b98a';
   ctx.font = 'italic 13px Georgia, serif';
   ctx.fillText('a point-and-click tale · Gull Rock lighthouse', 36, 72);
+  // the night's work, as five small lamps: oil, matches, light, key, door
+  const done = progress(state);
+  const labels = ['oil', 'matches', 'light', 'key', 'door'];
+  labels.forEach((label, i) => {
+    const cx = 380 + i * 30;
+    const litStep = i < done;
+    ctx.fillStyle = litStep ? '#ffb347' : 'rgba(120,100,70,0.5)';
+    ctx.beginPath();
+    ctx.arc(cx, 55, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = litStep ? '#ffe9a8' : '#5a4a30';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, 55, 8, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = litStep ? '#ffe9a8' : '#8a7a5a';
+    ctx.font = '10px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, cx, 76);
+    ctx.textAlign = 'left';
+  });
 }
 
 // --- screenshot presets: #shot=cover|start|puzzle|ending sets up a real game state

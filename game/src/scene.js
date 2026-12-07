@@ -727,7 +727,7 @@ function drawEnding(ctx, state, t) {
   ctx.fillText('Barnaby supervised the whole thing, obviously.', 640, 330);
   ctx.fillStyle = '#e8c25a';
   ctx.font = 'bold 18px Georgia, serif';
-  ctx.fillText('— THE END —  ·  press R to play again', 640, 400);
+  ctx.fillText('— THE END —  ·  click or press R to play again', 640, 400);
   ctx.font = '15px Georgia, serif';
   ctx.fillStyle = '#c9b98a';
   ctx.fillText('“Light it before dawn. The ships do not care how tired you are.”', 640, 440);

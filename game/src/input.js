@@ -91,6 +91,14 @@ export function onKey(state, input, e, actions) {
     state.hover = null;
     return;
   }
+  if (k >= '1' && k <= '9') {
+    const item = state.inventory[Number(k) - 1];
+    if (item) {
+      state.selectedItem = state.selectedItem === item.id ? null : item.id;
+      state.toast = state.selectedItem ? `Holding the ${item.name}. Click something in the room to use it.` : '';
+    }
+    return;
+  }
   if (k === 'h' || k === 'H') {
     state.toast = hintFor(state);
     return;

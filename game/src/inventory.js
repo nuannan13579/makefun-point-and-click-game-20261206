@@ -23,7 +23,7 @@ export function drawInventory(ctx, state) {
   ctx.font = '13px Georgia, serif';
   ctx.textAlign = 'right';
   ctx.fillText('Tab: next hotspot · Enter: use it · H: hint · R: restart', 1256, 742);
-  ctx.fillText('Click a hotspot to walk over and use it', 1256, 766);
+  ctx.fillText('Click a hotspot to walk over · 1-9: hold an item', 1256, 766);
   ctx.textAlign = 'left';
 
   if (state.inventory.length === 0) {
